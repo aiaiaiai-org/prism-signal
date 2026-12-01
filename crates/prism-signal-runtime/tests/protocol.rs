@@ -45,7 +45,13 @@ fn capabilities_say_what_is_supported() {
     let result = &r["result"];
     assert_eq!(
         result["operations"],
-        json!(["capabilities", "normalize", "cover", "assess", "assess_position"])
+        json!([
+            "capabilities",
+            "normalize",
+            "cover",
+            "assess",
+            "assess_position"
+        ])
     );
     assert_eq!(result["policy_versions"], json!(["fusion.v1"]));
     assert_eq!(result["readers"], json!(["normalize", "observe"]));

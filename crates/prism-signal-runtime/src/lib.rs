@@ -20,7 +20,13 @@ use prism_signal_protocol::{
 };
 use serde_json::Value;
 
-const OPERATIONS: [&str; 5] = ["capabilities", "normalize", "cover", "assess", "assess_position"];
+const OPERATIONS: [&str; 5] = [
+    "capabilities",
+    "normalize",
+    "cover",
+    "assess",
+    "assess_position",
+];
 
 /// The runtime.
 pub struct Runtime {
