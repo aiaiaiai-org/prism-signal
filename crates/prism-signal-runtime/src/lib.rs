@@ -20,7 +20,7 @@ use prism_signal_protocol::{
 };
 use serde_json::Value;
 
-const OPERATIONS: [&str; 4] = ["capabilities", "normalize", "cover", "assess"];
+const OPERATIONS: [&str; 5] = ["capabilities", "normalize", "cover", "assess", "assess_position"];
 
 /// The runtime.
 pub struct Runtime {
@@ -79,6 +79,16 @@ impl Runtime {
             Call::Normalize(payload) => self.normalize(id, payload),
             Call::Cover(payload) => cover_request(id, payload),
             Call::Assess(payload) => assess_request(id, payload),
+            Call::AssessPosition(evidence) => {
+                use prism_signal_protocol::{PositionAssessment, PositionState};
+                let result = PositionAssessment {
+                    offer_tracking: matches!(evidence.state, PositionState::Open)
+                        && evidence.fresh
+                        && evidence.rarely_misses,
+                    exit_confirmed: matches!(evidence.state, PositionState::ConfirmedClose),
+                };
+                Response::ok(id, ResultBody::Position(result))
+            }
         }
     }
 
