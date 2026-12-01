@@ -19,7 +19,7 @@ stdout carries the protocol and nothing else. Diagnostics go to stderr. The runt
 | --- | --- |
 | `protocol_version` | exactly `prism-signal.v1` |
 | `request_id` | caller-owned correlation reference, repeated in the response |
-| `operation` | `capabilities`, `normalize`, `cover`, or `assess` |
+| `operation` | `capabilities`, `normalize`, `cover`, `assess`, or `assess_position` |
 | `payload` | operation-specific; omitted for `capabilities` |
 
 A response repeats `request_id` and carries exactly one of `result` or `failure`. A request that cannot be read still gets a response, with the `request_id` if one could be found.
@@ -74,6 +74,16 @@ Fuses a window of observations, as of an instant, into assessments and events. S
 ```
 
 `evaluation_time` is required: the runtime never reads a clock. Observations reported after it are ignored. The result is `{assessments, events, skipped, tracks, track_events}`. `tracks` and `track_events` are additive ([`tracking.md`](tracking.md)); a consumer that reads only assessments is unaffected.
+
+### `assess_position`
+
+Weighs the evidence about one tracked position, supplied whole by the caller. It is not a hazard assessment: it fuses no observations and takes no policy version.
+
+```json
+{"state": "open", "fresh": true, "rarely_misses": true}
+```
+
+`state` is `open` (the exchange reports the position open), `confirmed_close` (the exchange's history confirms the exit) or `unknown` (it disappeared or its state is not known). `fresh` says the latest open observation is recent and `rarely_misses` says the position's trader qualified; the caller decides both and owns the consent and the subscription, the runtime holds none. The result is `{offer_tracking, exit_confirmed}`: `offer_tracking` only for an `open`, fresh position of a qualifying trader; `exit_confirmed` only for `confirmed_close`, whatever the trader's current record. An `unknown` state confirms nothing.
 
 ## Failures
 
