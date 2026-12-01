@@ -57,6 +57,41 @@ pub enum Call {
     Cover(CoverPayload),
     /// Fuses a window of observations into assessments.
     Assess(AssessPayload),
+    /// Assess one Trading Lab position using the latest verified evidence.
+    AssessPosition(PositionEvidence),
+}
+
+/// Evidence about one position. The caller supplies freshness and owns consent.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct PositionEvidence {
+    /// Latest exchange observation for this position.
+    pub state: PositionState,
+    /// Trading Lab's scorecard classified the trader as rarely missing.
+    pub rarely_misses: bool,
+    /// The most recent open observation is still fresh.
+    pub fresh: bool,
+}
+
+/// Disappearance from the open feed alone is insufficient to confirm closure.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PositionState {
+    /// Exchange reports an open position.
+    Open,
+    /// Exchange history confirms the exit.
+    ConfirmedClose,
+    /// Position disappeared or its state is unknown.
+    Unknown,
+}
+
+/// Position evidence suitable for the caller's watch workflow.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct PositionAssessment {
+    /// A fresh open position from a qualifying trader can be offered for tracking.
+    pub offer_tracking: bool,
+    /// A confirmed exit can update an existing watch regardless of current score.
+    pub exit_confirmed: bool,
 }
 
 /// Which reader turns text into observations.
@@ -189,6 +224,8 @@ pub enum ResultBody {
     Cover(CoverResult),
     /// Answer to `assess`.
     Assess(Assessed),
+    /// Answer to `assess_position`.
+    Position(PositionAssessment),
 }
 
 /// One response.

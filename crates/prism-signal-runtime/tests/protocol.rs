@@ -45,7 +45,13 @@ fn capabilities_say_what_is_supported() {
     let result = &r["result"];
     assert_eq!(
         result["operations"],
-        json!(["capabilities", "normalize", "cover", "assess"])
+        json!([
+            "capabilities",
+            "normalize",
+            "cover",
+            "assess",
+            "assess_position"
+        ])
     );
     assert_eq!(result["policy_versions"], json!(["fusion.v1"]));
     assert_eq!(result["readers"], json!(["normalize", "observe"]));
@@ -362,4 +368,23 @@ fn the_binary_reads_a_single_request_in_json_mode_and_rejects_unknown_flags() {
     let (_, stderr, ok) = run_binary(&["--nope"], "");
     assert!(!ok);
     assert!(stderr.contains("usage"));
+}
+
+#[test]
+fn position_watch_requires_fresh_open_evidence_and_a_qualifying_record() {
+    let rt = runtime();
+    for (state, fresh, rarely_misses, offer, closed) in [
+        ("open", true, true, true, false),
+        ("open", false, true, false, false),
+        ("open", true, false, false, false),
+        ("unknown", true, true, false, false),
+        ("confirmed_close", false, false, false, true),
+    ] {
+        let payload = json!({"state": state, "fresh": fresh, "rarely_misses": rarely_misses});
+        let r = ask(&rt, &request("assess_position", payload));
+        assert_eq!(
+            r["result"],
+            json!({"offer_tracking": offer, "exit_confirmed": closed})
+        );
+    }
 }

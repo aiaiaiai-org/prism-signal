@@ -12,7 +12,7 @@
 | `prism-signal-collect` | CLI that streams evidence as NDJSON: `backfill` walks history, `follow` polls for new posts, `poll` reads once from a cursor and exits (the caller keeps the cursor) |
 | `prism-signal-bridge` | Turns `prism-signal-normalize` readings into `SignalObservation`s: only target and via places, a disc footprint of the place's own reach, and only all-clears that name a kind and a place. See [`readers.md`](readers.md) |
 | `prism-signal-fusion` | `assess(observations, policy, evaluation_time)`: episodes of one hazard class at one place with `issued`, `superseded`, `expired`, and `retracted` events, cells for fan-out, a narrow retraction rule. See [`fusion.md`](fusion.md) |
-| `prism-signal-protocol`, `prism-signal-runtime` | `prism-signal.v1`: `capabilities`, `normalize`, `cover`, `assess` over JSON or NDJSON. See [`protocol.md`](protocol.md) |
+| `prism-signal-protocol`, `prism-signal-runtime` | `prism-signal.v1`: `capabilities`, `normalize`, `cover`, `assess`, `assess_position` over JSON or NDJSON. See [`protocol.md`](protocol.md) |
 | `prism-signal-normalize` | Reads a post into hazard readings: kind, threat or all-clear, and places with a target, via, origin, or mention role. A curated gazetteer of 117 Ukrainian places built from GeoNames, Russian and Ukrainian vocabulary, kind carry-over between sentences. CLI reads `Evidence` NDJSON and prints readings with a coverage report. See [`normalization.md`](normalization.md) |
 
 Not implemented yet: reconciling the two readers (see [`readers.md`](readers.md)), regions (a report about an oblast reaches nobody), a JSON Schema for `prism-signal.v1`, hub integration.
