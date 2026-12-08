@@ -22,4 +22,5 @@ prism-signal-source = { path = "../prism-signal-source" }
 prism-signal-source-telegram = { path = "../prism-signal-source-telegram" }
 reqwest.workspace = true
 serde_json.workspace = true
+time.workspace = true
 tokio.workspace = true
