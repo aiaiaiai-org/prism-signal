@@ -58,7 +58,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build()?;
     let mut response = client
         .get(format!("https://www.okx.com/api/v5/copytrading/{path}"))
-        .query(&[("instType", "SWAP"), ("uniqueCode", code.as_str()), ("limit", "100")])
+        .query(&[
+            ("instType", "SWAP"),
+            ("uniqueCode", code.as_str()),
+            ("limit", "100"),
+        ])
         .send()
         .await?
         .error_for_status()?;
