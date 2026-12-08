@@ -3,6 +3,7 @@
 
 [package]
 name = "prism-signal-collect"
+default-run = "prism-signal-collect"
 description = "Collector that streams Prism Signal evidence as NDJSON"
 version.workspace = true
 edition.workspace = true
