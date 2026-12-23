@@ -4,7 +4,7 @@ Prism Signal is the signal-intelligence boundary of the Prism ecosystem: it norm
 
 **evidence in → cells → assessment out → feedback back in**
 
-Prism Signal is the octopus's brain, not its hands. Sources and transports are tentacles behind ports; every tentacle can carry traffic in both directions.
+Prism Signal normalizes evidence and assesses it; it is not the Prism orchestrator.
 
 ## What Prism Signal owns
 
@@ -17,19 +17,43 @@ Prism Signal is the octopus's brain, not its hands. Sources and transports are t
 
 Prism Signal does not own accounts, identities, subscriptions, scheduling, persistence, delivery transports, broadcast authentication, client UI, infrastructure, or ai generation. Those stay with `prism-hub`, `prism-porter`, `prism-bot`, `0x1`, and `prism-ai`.
 
-## Shape
+## Ecosystem role: operational ingress (target)
+
+The [canonical Prism ecosystem contract](https://github.com/aiaiaiai-org/prism/blob/master/docs/ecosystem.md) defines the intended Hub-mediated topology. Prism Signal is the sole operational ingress for the following distinct input classes:
+
+- external observations (for example, public market observations from OKX or a future source adapter), retaining source, event time, observation time and provenance;
+- explicit client requests (for example, connect a managed profile or submit a publication intent), with an explicit request type, request ID and the authenticated actor context needed by Hub. A client request is not an observation or an assessment; it does not enter geographic fusion.
+
+Signal validates and normalizes the appropriate envelope, then forwards it to Hub. It does not grant an identity account link, authorize publication, hold provider publication credentials, or execute a delivery. Hub owns orchestration and verifies the authenticated actor and requested profile against AIS permissions. Signal never calls another Prism component directly except Hub.
+
+The target integrated flow is:
 
 ```mermaid
 flowchart LR
-    Sources["sources: official feeds, sensors, channels"] <--> Adapters["source adapters"]
-    Adapters <--> Signal(("prism-signal"))
+    Sources["External sources"] --> Signal["prism-signal"]
+    Clients["Explicit client requests"] --> Signal
     Signal <--> Hub["prism-hub"]
+    Hub <--> AIS["4x-ais"]
     Hub <--> Porter["prism-porter"]
-    Porter <--> Bot["prism-bot / Telegram"]
-    Porter <--> ZeroX1["0x1 broadcast layer"]
-    Hub <--> Prism["prism (publishing)"]
-    Hub -.optional.-> AI["prism-ai"]
+    Hub <--> AI["prism-ai (optional)"]
+    Hub <--> Publish["prism-publish"]
+    Publish --> Providers["Threads, Telegram, other providers"]
 ```
+
+Today the direction is the reverse of the ingress arrows above: Hub invokes
+`prism-signal-collect` and `prism-signal-runtime`, owns scheduling and the
+observation window, and Signal never polls on its own. That pull model is
+transitional. Two things are not decided yet: who authenticates a client request
+before Hub checks the grant (Signal owns no accounts, identities or broadcast
+authentication), and whether the `0x1` broadcast delivery described in
+[`docs/flows.md`](docs/flows.md) counts as external publication through Publish.
+
+Hub directs source adapters and remains the only internal peer of Signal.
+External source calls are allowed at the ingress boundary, not as sibling
+Prism calls. Signal's existing runtime and observation/fusion documents
+describe the current evidence path; the broader typed client-request ingress
+and universal Publish egress are target integrations, not implemented claims.
+Existing Telegram delivery remains transitional until Publish owns that adapter.
 
 The runtime is stateless. The hub supplies the observation window with every request and persists whatever it decides to keep; Prism Signal remembers nothing between calls.
 
