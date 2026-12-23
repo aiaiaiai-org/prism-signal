@@ -1,5 +1,7 @@
 # Two-way flows
 
+Status: this page describes the current pull model, where Prism Hub invokes Prism Signal. The [canonical ecosystem contract](https://github.com/aiaiaiai-org/prism/blob/master/docs/ecosystem.md) sets a target in which Signal is the operational ingress and Publish the only outbound publication transport; see the [README](../README.md) for what is not decided.
+
 ## Purpose
 
 Every tentacle in the ecosystem carries traffic in both directions. This document names each direction, who owns it, and what may cross.

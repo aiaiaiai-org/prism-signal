@@ -4,7 +4,7 @@ Prism Signal is the signal-intelligence boundary of the Prism ecosystem: it norm
 
 **evidence in → cells → assessment out → feedback back in**
 
-Prism Signal collects and normalizes evidence; it is not the Prism orchestrator.
+Prism Signal normalizes evidence and assesses it; it is not the Prism orchestrator.
 
 ## What Prism Signal owns
 
@@ -39,6 +39,14 @@ flowchart LR
     Hub <--> Publish["prism-publish"]
     Publish --> Providers["Threads, Telegram, other providers"]
 ```
+
+Today the direction is the reverse of the ingress arrows above: Hub invokes
+`prism-signal-collect` and `prism-signal-runtime`, owns scheduling and the
+observation window, and Signal never polls on its own. That pull model is
+transitional. Two things are not decided yet: who authenticates a client request
+before Hub checks the grant (Signal owns no accounts, identities or broadcast
+authentication), and whether the `0x1` broadcast delivery described in
+[`docs/flows.md`](docs/flows.md) counts as external publication through Publish.
 
 Hub directs source adapters and remains the only internal peer of Signal.
 External source calls are allowed at the ingress boundary, not as sibling

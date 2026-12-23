@@ -1,5 +1,7 @@
 # Ecosystem
 
+Status: this page describes the current pull model, where Prism Hub invokes Prism Signal. The [canonical ecosystem contract](https://github.com/aiaiaiai-org/prism/blob/master/docs/ecosystem.md) sets a target in which Signal is the operational ingress and Publish the only outbound publication transport; see the [README](../README.md) for what is not decided.
+
 Proposed additions for [`prism/docs/ecosystem.md`](https://github.com/aiaiaiai-org/prism/blob/master/docs/ecosystem.md). They are proposals until that document changes.
 
 ## Component row
