@@ -17,45 +17,47 @@ Prism Signal normalizes evidence and assesses it; it is not the Prism orchestrat
 
 Prism Signal does not own accounts, identities, subscriptions, scheduling, persistence, delivery transports, broadcast authentication, client UI, infrastructure, or ai generation. Those stay with `prism-hub`, `prism-porter`, `prism-bot`, `0x1`, and `prism-ai`.
 
-## Ecosystem role: operational ingress (target)
+## Ecosystem role: ingress normalization (target)
 
-The [canonical Prism ecosystem contract](https://github.com/aiaiaiai-org/prism/blob/master/docs/ecosystem.md) defines the intended Hub-mediated topology. Prism Signal is the sole operational ingress for the following distinct input classes:
+The [canonical Prism ecosystem contract](https://github.com/aiaiaiai-org/prism/blob/master/docs/ecosystem.md)
+separates Hub's authenticated listener and service relay from Signal's
+normalization boundary.
 
-- external observations (for example, public market observations from OKX or a future source adapter), retaining source, event time, observation time and provenance;
-- explicit client requests (for example, connect a managed profile or submit a publication intent), with an explicit request type, request ID and the authenticated actor context needed by Hub. A client request is not an observation or an assessment; it does not enter geographic fusion.
+- External observations retain source, time and provenance.
+- Explicit client actions carry request identity, authenticated actor context
+  and operation intent; they are not geographic observations.
+- Hub authenticates incoming context, invokes Signal (library or subprocess),
+  authorizes normalized actions and orchestrates downstream work. Signal
+  returns typed results to Hub, never authorizes, routes or publishes.
+- Authenticated `hub.v1` service relays and signed AIS events go directly
+  to Hub; when a relay carries a new Prism observation/action, Hub invokes
+  Signal for that input. Mail keeps source adapters; Hub invokes Signal when
+  admitting its resulting observation.
+- Porter returns presentation to Hub and Publish performs provider delivery,
+  including channel replies. Synchronous interface results remain responses.
 
-Signal validates and normalizes the appropriate envelope, then forwards it to Hub. It does not grant an identity account link, authorize publication, hold provider publication credentials, or execute a delivery. Hub owns orchestration and verifies the authenticated actor and requested profile against AIS permissions. Signal never calls another Prism component directly except Hub.
-
-The target integrated flow is:
+The target flow is:
 
 ```mermaid
 flowchart LR
-    Sources["External sources"] --> Signal["prism-signal"]
-    Clients["Explicit client requests"] --> Signal
-    Signal <--> Hub["prism-hub"]
-    Hub <--> AIS["4x-ais"]
+    Sources["Sources and clients"] --> Listener["Hub authenticated ingress"]
+    Listener --> Signal["prism-signal"]
+    Signal --> Hub["prism-hub"]
+    AIS["4x-ais"] -->|signed grants| Hub
+    Service["Family service"] <-->|hub.v1| Hub
     Hub <--> Porter["prism-porter"]
-    Hub <--> AI["prism-ai (optional)"]
+    Hub <--> AI["prism-ai"]
     Hub <--> Publish["prism-publish"]
-    Publish --> Providers["Threads, Telegram, other providers"]
+    Publish --> Providers["Provider APIs"]
 ```
 
-Today the direction is the reverse of the ingress arrows above: Hub invokes
-`prism-signal-collect` and `prism-signal-runtime`, owns scheduling and the
-observation window, and Signal never polls on its own. That pull model is
-transitional. Two things are not decided yet: who authenticates a client request
-before Hub checks the grant (Signal owns no accounts, identities or broadcast
-authentication), and whether the `0x1` broadcast delivery described in
-[`docs/flows.md`](docs/flows.md) counts as external publication through Publish.
-
-Hub directs source adapters and remains the only internal peer of Signal.
-External source calls are allowed at the ingress boundary, not as sibling
-Prism calls. Signal's existing runtime and observation/fusion documents
-describe the current evidence path; the broader typed client-request ingress
-and universal Publish egress are target integrations, not implemented claims.
-Existing Telegram delivery remains transitional until Publish owns that adapter.
-
-The runtime is stateless. The hub supplies the observation window with every request and persists whatever it decides to keep; Prism Signal remembers nothing between calls.
+Signal remains stateless; Hub supplies and retains the observation window.
+Source reads may use focused adapters directed by Hub; no sibling calls are
+allowed. Hub continues to own scheduling and the observation window. Its current
+`prism-signal-collect` and `prism-signal-runtime` process invocation is
+compatible with the target; exact action envelopes, proof/replay rules and
+listener routes are not yet implemented. Existing Telegram delivery remains transitional. The 0x1 broadcast bridge remains
+separate and must preserve its independently owned contract.
 
 ## Documentation
 

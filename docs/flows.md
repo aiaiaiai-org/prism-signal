@@ -1,6 +1,6 @@
 # Two-way flows
 
-Status: this page describes the current pull model, where Prism Hub invokes Prism Signal. The [canonical ecosystem contract](https://github.com/aiaiaiai-org/prism/blob/master/docs/ecosystem.md) sets a target in which Signal is the operational ingress and Publish the only outbound publication transport; see the [README](../README.md) for what is not decided.
+Status: this page describes the current Hub-invoked Signal model and legacy delivery. The [canonical ecosystem contract](https://github.com/aiaiaiai-org/prism/blob/master/docs/ecosystem.md) retains Hub's authenticated listener and direct hub.v1/AIS relay, with Signal normalizing observations and client actions. Porter returns to Hub; Publish owns target provider delivery. The legacy transport diagram below is not the target.
 
 ## Purpose
 
@@ -18,7 +18,7 @@ flowchart LR
 
 - Adapters read a source through a focused port and return normalized observations.
 - The hub owns scheduling, credentials, and storage of the window. Prism Signal never polls on its own.
-- `prism-mail` already produces signal-shaped artifacts; a `prism-mail` digest may enter as one source kind through the same port rather than a special path.
+- `prism-mail` already produces signal-shaped artifacts; Mail keeps its read adapters and domain parsing; Hub invokes Signal when admitting a Mail artifact to the shared observation flow, without a sibling call.
 
 ## Outbound: assessments to people
 
